@@ -1,68 +1,76 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <!-- Link the style sheet here -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Us | Best Cars</title>
+  <link rel="stylesheet" href="/static/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
-<div>
-  <nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
-    <div class="container-fluid">
-      <h2 style="padding-right: 5%;">Dealerships</h2>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarText">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" aria-current="page" href="/">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" style="font-size: larger;" href="/about">About Us</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" href="/contact">Contact Us</a>
-          </li>
-        </ul>
+<body>
+  <nav class="navbar navbar-light" style="background-color: darkturquoise;">
+    <div class="container-fluid d-flex flex-wrap">
+      <a class="navbar-brand" href="/">Dealerships</a>
+      <div class="nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link active fw-bold" href="/about/" aria-current="page">About Us</a>
+        <a class="nav-link" href="/contact/">Contact Us</a>
       </div>
     </div>
   </nav>
-  
-    <div class="card" style="width: 80%;margin: auto; margin-top:5%;">
-      <div class="banner" name="about-header">
-      <!-- Insert header information here -->
-      </div>
-      <div style="display: flex;flex-direction: row; margin:auto">
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person1</p>
-          <p>Person1 Title</p>
-          <p class="card-text">Some text that explains the person1 in about 2 short sentences</p>
-          <p>person1@example.com</p>
-        </div>
+
+  <main class="container py-5">
+    <header name="about-header" class="mb-4">
+      <h1>About Us</h1>
+      <p>Welcome to Best Cars dealership, home to the best cars in North America.
+        We sell domestic and imported cars at reasonable prices. Our team helps
+        customers compare vehicles, arrange test drives, and plan their purchase.</p>
+    </header>
+
+    <h2 class="h4 mb-3">Meet Our Team</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <article class="card h-100">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg"
+               class="rounded-circle mt-3 mx-auto" width="112" height="112"
+               alt="Illustrative portrait for Maya Patel">
+          <div class="card-body">
+            <h3 class="h5">Maya Patel</h3>
+            <p class="fw-bold">General Manager</p>
+            <p>Maya leads dealership operations and helps our branches deliver consistent service.</p>
+            <a href="mailto:maya.patel@bestcars.example">maya.patel@bestcars.example</a>
+          </div>
+        </article>
       </div>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person2</p>
-          <p>Person2 Title</p>
-          <p class="card-text">Some text that explains the person2 in about 2 short sentences</p>
-          <p>person2@example.com</p>
-        </div>
+      <div class="col-md-4">
+        <article class="card h-100">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg"
+               class="rounded-circle mt-3 mx-auto" width="112" height="112"
+               alt="Illustrative portrait for Daniel Brooks">
+          <div class="card-body">
+            <h3 class="h5">Daniel Brooks</h3>
+            <p class="fw-bold">Sales Manager</p>
+            <p>Daniel helps buyers compare models, check availability, and schedule test drives.</p>
+            <a href="mailto:daniel.brooks@bestcars.example">daniel.brooks@bestcars.example</a>
+          </div>
+        </article>
       </div>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
-        <div class="card-body">
-          <p class="title">Person3</p>
-          <p>Person3 Title</p>
-          <p class="card-text">Some text that explains the person3 in about 2 short sentences</p>
-          <p>person3@example.com</p>
-        </div>
+      <div class="col-md-4">
+        <article class="card h-100">
+          <img src="https://randomuser.me/api/portraits/women/68.jpg"
+               class="rounded-circle mt-3 mx-auto" width="112" height="112"
+               alt="Illustrative portrait for Sofia Nguyen">
+          <div class="card-body">
+            <h3 class="h5">Sofia Nguyen</h3>
+            <p class="fw-bold">Customer Support Lead</p>
+            <p>Sofia answers customer questions and coordinates follow-up after purchases.</p>
+            <a href="mailto:sofia.nguyen@bestcars.example">sofia.nguyen@bestcars.example</a>
+          </div>
+        </article>
       </div>
     </div>
-    </div>
-    </div>
-    
-</div>
-
+  </main>
+</body>
 </html>
