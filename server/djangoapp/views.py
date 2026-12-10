@@ -7,9 +7,13 @@
 # from django.contrib.auth import logout
 # from django.contrib import messages
 # from datetime import datetime
-
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import IntegrityError
+from django.views.decorators.http import require_POST
+from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
-from django.contrib.auth import login, authenticate
 import logging
 import json
 from django.views.decorators.csrf import csrf_exempt
@@ -40,7 +44,10 @@ def login_user(request):
 
 # Create a `logout_request` view to handle sign out request
 # def logout_request(request):
-# ...
+def logout_user(request):
+    username = request.user.get_username()
+    logout(request)
+    return JsonResponse({"userName": username, "status": "Logged out"})
 
 # Create a `registration` view to handle sign up request
 # @csrf_exempt
@@ -63,3 +70,43 @@ def login_user(request):
 # Create a `add_review` view to submit a review
 # def add_review(request):
 # ...
+@csrf_exempt
+@require_POST
+def registration(request):
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"error": "Invalid JSON."}, status=400)
+
+    fields = ("userName", "firstName", "lastName", "email", "password")
+    if not isinstance(data, dict) or any(
+        not isinstance(data.get(field), str) or not data[field].strip()
+        for field in fields
+    ):
+        return JsonResponse({"error": "All five fields are required."}, status=400)
+
+    username = data["userName"].strip()
+    first_name = data["firstName"].strip()
+    last_name = data["lastName"].strip()
+    email = data["email"].strip()
+
+    if max(len(username), len(first_name), len(last_name)) > 150 or len(email) > 254:
+        return JsonResponse({"error": "One or more fields are too long."}, status=400)
+
+    try:
+        validate_email(email)
+    except ValidationError:
+        return JsonResponse({"error": "Enter a valid email address."}, status=400)
+
+    try:
+        get_user_model().objects.create_user(
+            username=username,
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            password=data["password"],
+        )
+    except IntegrityError:
+        return JsonResponse({"error": "Username already exists."}, status=409)
+
+    return JsonResponse({"userName": username, "status": "Registered"}, status=201)
