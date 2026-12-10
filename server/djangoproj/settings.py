@@ -3,7 +3,6 @@
 import os
 from pathlib import Path
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Development settings for the Skills Network lab.
@@ -14,10 +13,12 @@ ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     'monaosama993-8000.theianext-1-labs-prod-misc-tools-us-east-0.proxy.cognitiveclass.ai',
+    'monaosama993-8000.theiadockernext-0-labs-prod-theiak8s-4-tor01.proxy.cognitiveclass.ai',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://monaosama993-8000.theianext-1-labs-prod-misc-tools-us-east-0.proxy.cognitiveclass.ai',
+    'https://monaosama993-8000.theiadockernext-0-labs-prod-theiak8s-4-tor01.proxy.cognitiveclass.ai',
 ]
 
 REST_FRAMEWORK = {
@@ -48,7 +49,10 @@ ROOT_URLCONF = 'djangoproj.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, 'frontend', 'static')],
+        'DIRS': [
+            BASE_DIR / 'frontend' / 'static',
+            BASE_DIR / 'frontend' / 'build',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -98,7 +102,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'frontend', 'static'),
+    BASE_DIR / 'frontend' / 'static',
+    BASE_DIR / 'frontend' / 'build' / 'static',
 ]
 
 MEDIA_ROOT = os.path.join(STATIC_ROOT, 'media')

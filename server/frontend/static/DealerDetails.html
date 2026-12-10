@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dealer Details | Best Cars</title>
+  <link rel="stylesheet" href="/static/bootstrap.min.css">
+</head>
+<body>
+  <main class="container py-4" data-dealer-id="{{ dealer_id }}">
+    <a href="/dealers">Back to Dealerships</a>
+    <h1 id="dealer-name" class="mt-3">Dealer Details</h1>
+    <p id="dealer-address"></p>
+    <h2>Reviews</h2>
+    <p id="status" role="status">Loading reviews…</p>
+    <ul id="reviews" class="list-group"></ul>
+  </main>
+
+  <script>
+    async function getJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }
+
+    async function loadDealer() {
+      const id = document.querySelector("main").dataset.dealerId;
+      const status = document.getElementById("status");
+
+      try {
+        const [details, feedback] = await Promise.all([
+          getJson(`/djangoapp/dealer/${id}`),
+          getJson(`/djangoapp/reviews/${id}`)
+        ]);
+        const dealer = details.dealer[0];
+        if (!dealer) throw new Error("Dealer not found");
+
+        document.getElementById("dealer-name").textContent = dealer.full_name;
+        document.getElementById("dealer-address").textContent =
+          `${dealer.address}, ${dealer.city}, ${dealer.state} ${dealer.zip}`;
+
+        const list = document.getElementById("reviews");
+        for (const review of feedback.reviews) {
+          const item = document.createElement("li");
+          item.className = "list-group-item";
+          item.textContent = `${review.name}: ${review.review}`;
+          list.appendChild(item);
+        }
+        status.textContent = feedback.reviews.length
+          ? `${feedback.reviews.length} reviews`
+          : "No reviews yet.";
+      } catch (error) {
+        status.textContent = `Could not load dealer details and reviews. ${error.message}`;
+      }
+    }
+
+    loadDealer();
+  </script>
+</body>
+</html>

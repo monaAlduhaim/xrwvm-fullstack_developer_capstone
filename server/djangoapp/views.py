@@ -7,6 +7,12 @@
 # from django.contrib.auth import logout
 # from django.contrib import messages
 # from datetime import datetime
+from requests.exceptions import RequestException
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
+from .restapis import post_review
+from requests import RequestException
+from .restapis import get_request
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -110,3 +116,76 @@ def registration(request):
         return JsonResponse({"error": "Username already exists."}, status=409)
 
     return JsonResponse({"userName": username, "status": "Registered"}, status=201)
+def get_dealerships(request, state="All"):
+    endpoint = "/fetchDealers" if state == "All" else f"/fetchDealers/{state}"
+
+    try:
+        dealers = get_request(endpoint)
+    except RequestException:
+        return JsonResponse({"status": 502, "error": "Could not fetch dealers."}, status=502)
+
+    return JsonResponse({"status": 200, "dealers": dealers})
+
+
+def get_dealer_details(request, dealer_id):
+    try:
+        dealer = get_request(f"/fetchDealer/{dealer_id}")
+    except RequestException:
+        return JsonResponse({"status": 502, "error": "Could not fetch dealer details."}, status=502)
+
+    return JsonResponse({"status": 200, "dealer": dealer})
+def get_dealer_reviews(request, dealer_id):
+    reviews = get_request(f"/fetchReviews/dealer/{dealer_id}")
+
+    if reviews is None:
+        return JsonResponse(
+            {"status": 502, "error": "Could not fetch reviews."},
+            status=502,
+        )
+
+    return JsonResponse({"status": 200, "reviews": reviews})
+
+from .models import CarModel
+
+
+def get_cars(request):
+    models = CarModel.objects.select_related("car_make").order_by(
+        "car_make__name", "name", "year", "id"
+    )
+    cars = [
+        {
+            "id": car.id,
+            "CarMake": car.car_make.name,
+            "CarModel": car.name,
+            "year": car.year,
+            "dealer_id": car.dealer_id,
+        }
+        for car in models
+    ]
+    return JsonResponse({"status": 200, "CarModels": cars})
+
+@require_POST
+@csrf_protect
+def add_review(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"status": 403, "message": "Please log in."}, status=403)
+
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeError):
+        return JsonResponse({"status": 400, "message": "Invalid JSON."}, status=400)
+
+    if not isinstance(data, dict) or not str(data.get("review", "")).strip():
+        return JsonResponse({"status": 400, "message": "Enter a review."}, status=400)
+
+    data["name"] = request.user.get_username()
+
+    try:
+        post_review(data)
+    except (RequestException, ValueError):
+        return JsonResponse(
+            {"status": 502, "message": "Could not save the review."},
+            status=502,
+        )
+
+    return JsonResponse({"status": 200, "message": "Review saved."})

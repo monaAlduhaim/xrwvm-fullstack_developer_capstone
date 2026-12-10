@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dealerships | Best Cars</title>
+  <link rel="stylesheet" href="/static/bootstrap.min.css">
+</head>
+<body>
+  <nav class="navbar navbar-light px-4" style="background-color: darkturquoise;">
+    <a class="navbar-brand" href="/">Best Cars</a>
+    <div class="nav">
+      <a class="nav-link" href="/">Home</a>
+      <a class="nav-link" href="/about/">About Us</a>
+      <a class="nav-link" href="/contact/">Contact Us</a>
+    </div>
+    {% if user.is_authenticated %}
+  <span class="navbar-text">Welcome, {{ user.username }}</span>
+{% else %}
+  <a class="nav-link" href="/login">Login</a>
+{% endif %}
+  </nav>
+
+  <main class="container py-4">
+    <h1>Dealerships</h1>
+    <form action="/dealers" method="get" class="mb-3">
+        <label for="state">Filter by state</label>
+        <select id="state" name="state">
+          <option value="">All states</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      </form>
+    <p id="status" role="status">Loading dealerships…</p>
+    <div class="table-responsive">
+      <table class="table table-striped" id="dealers-table" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Dealer ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">City</th>
+            <th scope="col">State</th>
+            <th scope="col">Address</th>
+            {% if user.is_authenticated %}
+            <th scope="col" id="review-column">Review Dealer</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody id="dealers"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    async function loadDealers() {
+      const status = document.getElementById("status");
+
+      try {
+        const response = await fetch("/djangoapp/get_dealers");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const { dealers: allDealers } = await response.json();
+        const selectedState = new URLSearchParams(window.location.search).get("state") || "";
+        const stateSelect = document.getElementById("state");
+        const states = [...new Set(allDealers.map(dealer => dealer.state).filter(Boolean))].sort();
+
+        for (const state of states) {
+            stateSelect.add(new Option(state, state, false, state === selectedState));
+        }
+
+        const dealers = selectedState
+            ? allDealers.filter(dealer => dealer.state === selectedState)
+            : allDealers;
+        const body = document.getElementById("dealers");
+
+        for (const dealer of dealers) {
+          const row = body.insertRow();
+          for (const field of ["id", "full_name", "city", "state", "address"]) {
+            row.insertCell().textContent = dealer[field] ?? "";
+          }
+          if (document.getElementById("review-column")) {
+            const link = document.createElement("a");
+            link.className = "btn btn-primary btn-sm";
+            link.href = `/postreview/${encodeURIComponent(dealer.id)}`;
+            link.textContent = "Review Dealer";
+            row.insertCell().append(link);
+            }
+        }
+
+        status.textContent = `${dealers.length} dealerships found`;
+        document.getElementById("dealers-table").hidden = false;
+      } catch (error) {
+        status.textContent = `Could not load dealerships. ${error.message}`;
+      }
+    }
+
+    loadDealers();
+  </script>
+</body>
+</html>
